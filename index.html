@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Student Performance Analysis — 2025</title>
+
+<!-- Chart.js and XLSX -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+/* ====== MAIN PAGE STYLES ====== */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: url('https://storage.googleapis.com/elearning-solutions-company-assets/blog/2024/20230807-assessment-techniques-that-promote-student-performance/1--exam-evaluation-.jpg') no-repeat center center/cover;
+    color: white;
+    display: flex;
+    min-height: 100vh;
+    flex-direction: column;
+}
+header {
+    background: rgba(0,0,0,0.8);
+    padding: 10px;
+    text-align: center;
+    font-size: 1.4em;
+    font-weight: bold;
+    position: relative;
+}
+.container {
+    flex: 1;
+    display: flex;
+}
+nav {
+    width: 250px;
+    background: rgba(0,0,0,0.85);
+    padding-top: 20px;
+    transition: transform 0.3s ease;
+}
+nav a {
+    display: block;
+    padding: 12px;
+    color: white;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+nav a:hover { background: rgba(255,255,255,0.06); }
+main {
+    flex: 1;
+    padding: 20px;
+    background: rgba(0,0,0,0.55);
+    overflow-y: auto;
+}
+section { display: none; animation: fadeIn 0.4s ease; }
+section.active { display: block; }
+.card {
+    background: rgba(255,255,255,0.08);
+    padding: 18px;
+    margin-bottom: 18px;
+    border-radius: 10px;
+}
+footer {
+    background: rgba(0,0,0,0.85);
+    text-align: center;
+    padding: 10px;
+    font-size: 0.9em;
+    color: #ccc;
+}
+.burger {
+    display: none;
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    cursor: pointer;
+    font-size: 22px;
+}
+@media(max-width: 768px) {
+    nav { position: fixed; top:0; left:0; height:100%; transform: translateX(-100%); z-index:100; }
+    nav.active { transform: translateX(0); }
+    .burger { display:block; }
+    .container { flex-direction: column; }
+}
+@keyframes fadeIn { from {opacity:0} to{opacity:1} }
+
+/* ====== DASHBOARD ====== */
+:root{ --glass: rgba(255,255,255,0.06); --accent:#1abc9c; --muted:#dfeef0; --card-radius:12px; }
+.graph-header{ background: linear-gradient(90deg, rgba(0,0,0,0.7), rgba(0,0,0,0.9)); padding:12px 16px; display:flex; align-items:center; gap:12px; }
+.brand{ display:flex; align-items:center; gap:12px; }
+.logo{ width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#16a085);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff; }
+.top-actions { margin-left:auto; display:flex; gap:8px; align-items:center; }
+.btn { background:var(--accent); color:#033; padding:8px 12px; border-radius:8px; border:none; cursor:pointer; font-weight:600; }
+.btn.ghost { background: transparent; color:var(--muted); border:1px solid rgba(255,255,255,0.06); }
+.graph-main { padding:16px; display:grid; grid-template-columns: 300px 1fr; gap:16px; }
+.sidebar { background: var(--glass); padding:14px; border-radius: var(--card-radius); }
+.sidebar h3{ margin:0 0 8px 0; font-size:14px; color:var(--muted) }
+select, input[type="date"] { width:100%; padding:8px; border-radius:8px; background: rgba(10,10,10,0.28); color:var(--muted); font-size:13px; }
+.content { display:flex; flex-direction:column; gap:14px; }
+.graph-card { background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:10px; padding:12px; }
+.charts-grid { display:grid; grid-template-columns: repeat(2, 1fr); gap:12px; }
+.full { grid-column: 1 / -1; }
+canvas { background: transparent; border-radius:8px; max-height:360px; }
+.small-note { font-size:12px; color:#cfcfcf; margin-top:8px; }
+</style>
+</head>
+<body>
+
+<header>
+    <span class="burger" onclick="toggleMenu()">☰</span>
+    STUDENT PERFORMANCE ANALYSIS — 2025
+</header>
+
+<div class="container">
+    <nav id="sidebar">
+        <a href="#" onclick="showSection('abstract')">Abstract</a>
+        <a href="#" onclick="showSection('introduction')">Introduction</a>
+        <a href="#" onclick="showSection('proposed')">Proposed System</a>
+        <a href="#" onclick="showSection('existing')">Existing System</a>
+        <a href="#" onclick="showSection('technology')">Technology</a>
+        <a href="#" onclick="showSection('analysis')">Analysis</a>
+        <a href="#" onclick="showSection('team')">Team Members</a>
+    </nav>
+
+    <main>
+        <section id="abstract" class="active">
+            <div class="card">
+                <h2>Abstract</h2>
+                <p>This Student Performance Analysis 2025 dashboard helps educators and administrators quickly visualize student scores, attendance, and grade distributions. Users can upload Excel datasets or use built-in demo data to generate subject-wise averages, student-wise total marks, attendance trends, and grade distribution charts. The tool is designed for classroom-level analytics without needing server infrastructure — it runs entirely in the browser.</p>
+            </div>
+        </section>
+
+        <section id="introduction">
+            <div class="card">
+                <h2>Introduction</h2>
+                <p>Collecting and analyzing students' academic data is essential to identify learning gaps and plan interventions. This lightweight web dashboard enables teachers to upload Excel files containing student marks and attendance and produce clear visualizations for quick decision-making.</p>
+            </div>
+        </section>
+
+        <section id="proposed">
+            <div class="card">
+                <h2>Proposed System</h2>
+                <p>The proposed system is a client-side web app using Chart.js and SheetJS. Teachers upload a structured Excel file and can filter by class, student, and date/year. Charts update instantly in-browser to show averages, comparisons, and distributions.</p>
+            </div>
+        </section>
+
+        <section id="existing">
+            <div class="card">
+                <h2>Existing System</h2>
+                <p>Many institutions use spreadsheets or heavy BI tools for reporting. Those require manual work or licensing. This solution fills the gap by offering instant visualization with minimal setup and zero backend complexity.</p>
+            </div>
+        </section>
+
+        <section id="technology">
+            <div class="card">
+                <h2>Technology</h2>
+                <p>Frontend-only stack: HTML5, CSS3, vanilla JavaScript, Chart.js for charts, and SheetJS (xlsx) to parse Excel files in the browser.</p>
+            </div>
+        </section>
+
+        <!-- ANALYSIS -->
+        <section id="analysis">
+            <div class="graph-header">
+                <div class="brand">
+                    <div class="logo">STU</div>
+                    <div>
+                        <h1>Student Performance — Auto Graphs</h1>
+                        <div style="font-size:12px;color:#ccc;">Upload Excel → Visualize scores & attendance</div>
+                    </div>
+                </div>
+
+                <div class="top-actions">
+                    <button class="btn" id="demoBtn">Load Demo Data</button>
+                    <label class="btn ghost" for="fileInput">Choose Excel file</label>
+                    <input id="fileInput" type="file" accept=".xlsx,.xls" style="display:none" />
+                </div>
+            </div>
+
+            <div class="graph-main">
+                <aside class="sidebar">
+                    <h3>Filters</h3>
+                    <label>Select Class</label>
+                    <select id="classSelect"></select>
+                    <label>Select Student</label>
+                    <select id="studentSelect"></select>
+                    <label>Date / Year</label>
+                    <input type="date" id="startDate" />
+                    <input type="date" id="endDate" style="margin-top:6px" />
+                    <div style="display:flex;gap:8px;margin-top:10px">
+                        <button class="btn" id="applyBtn">Apply</button>
+                        <button class="btn ghost" id="resetBtn">Reset</button>
+                    </div>
+                    <div class="small-note">Expected Excel columns: <em>StudentID, Name, Class, Maths, Science, English, History, TotalMarks, Percentage, Grade, Attendance(%) , Date, Year</em></div>
+                </aside>
+
+                <section class="content">
+                    <div class="graph-card">
+                        <strong>Dataset summary:</strong> <span id="summaryText">No dataset loaded</span>
+                    </div>
+
+                    <div class="graph-card charts-grid">
+                        <div><canvas id="avgMarksBar"></canvas></div>
+                        <div><canvas id="attendanceLine"></canvas></div>
+                        <div><canvas id="subjectRadar" class="full"></canvas></div>
+                        <div class="full"><canvas id="gradePie"></canvas></div>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <section id="team">
+            <div class="card">
+                <h2>Team Members</h2>
+                <ul>
+                  <li>Pallapothu Yesubabu - Y237258039</li>
+  <li>Kagitha Sailatha - Y237258024</li>
+  <li>Karakkayala Hima Lalitha - Y237258025</li>
+  <li>Konakala Devaraju - Y237258030</li>
+  <li>Lingam Varshith Kumar - Y237258031</li>
+  <li>Mohammad Fathima - Y237258032</li>
+  <li>Meka Chamundeswari - Y237258033</li>
+  <li>Metlapalli Manikanta - Y237258034</li>
+  <li>Mohammad Ibrahim - Y237258035</li>
+  <li>Moka Tulasi - Y237258036</li>               </ul>
+            </div>
+        </section>
+    </main>
+</div>
+
+<footer>
+    This project Designed by B.com(CA) students 2025-2026 under gudiance of K.jagan mohan sir
+</footer>
+
+<script>
+/* ====== NAV ====== */
+function showSection(id) {
+    document.querySelectorAll('section').forEach(sec => sec.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (window.innerWidth <= 768) toggleMenu();
+}
+function toggleMenu() { document.getElementById('sidebar').classList.toggle('active'); }
+
+/* ====== DATA & CHARTS ====== */
+let rawRows = [], charts = [];
+const classSelect = document.getElementById('classSelect');
+const studentSelect = document.getElementById('studentSelect');
+const summaryText = document.getElementById('summaryText');
+
+function clearCharts(){ charts.forEach(c=>c.destroy()); charts=[]; }
+function formatDateISO(d){ if(!d) return ''; const Y=d.getFullYear(); const M=String(d.getMonth()+1).padStart(2,'0'); const D=String(d.getDate()).padStart(2,'0'); return `${Y}-${M}-${D}`; }
+function parseDateFlexible(v){ if (v instanceof Date) return v; let d = new Date(v); if (!isNaN(d)) return d; return null; }
+function findKey(row, candidates){ const keys=Object.keys(row||{}); for (const c of candidates){ for(const k of keys){ if(k.toLowerCase().trim()===c.toLowerCase().trim()) return k; } } return null; }
+
+/* ====== FILE UPLOAD ====== */
+document.getElementById('fileInput').addEventListener('change', async evt=>{
+  const f = evt.target.files[0]; if(!f) return;
+  const buf = await f.arrayBuffer();
+  const wb = XLSX.read(buf, {type:'array', cellDates:true});
+  const sheet = wb.Sheets[wb.SheetNames[0]];
+  const data = XLSX.utils.sheet_to_json(sheet, {defval:null});
+  loadDataset(data);
+});
+
+/* ====== DEMO DATA ====== */
+document.getElementById('demoBtn').addEventListener('click', ()=>{
+  const demo = [
+    {"StudentID":"S2025001","Name":"Arjun Kumar","Class":"B.Sc CS","Maths":78,"Science":82,"English":74,"History":69,"TotalMarks":303,"Percentage":75.75,"Grade":"A","Attendance(%)":92,"Date":"2025-05-10","Year":2025},
+    {"StudentID":"S2025002","Name":"Priya Rao","Class":"B.Com","Maths":65,"Science":70,"English":88,"History":72,"TotalMarks":295,"Percentage":73.75,"Grade":"A","Attendance(%)":89,"Date":"2025-05-10","Year":2025},
+    {"StudentID":"S2025003","Name":"Rahul Singh","Class":"B.Com","Maths":55,"Science":60,"English":58,"History":62,"TotalMarks":235,"Percentage":58.75,"Grade":"B","Attendance(%)":78,"Date":"2025-05-10","Year":2025},
+    {"StudentID":"S2025004","Name":"Sana Bhat","Class":"B.Sc CS","Maths":92,"Science":95,"English":90,"History":88,"TotalMarks":365,"Percentage":91.25,"Grade":"A+","Attendance(%)":98,"Date":"2025-05-10","Year":2025},
+    {"StudentID":"S2025005","Name":"K. Jagan","Class":"BCA","Maths":48,"Science":52,"English":45,"History":50,"TotalMarks":195,"Percentage":48.75,"Grade":"C","Attendance(%)":70,"Date":"2025-05-10","Year":2025},
+    {"StudentID":"S2025006","Name":"Naveen","Class":"B.Sc AI","Maths":81,"Science":79,"English":76,"History":80,"TotalMarks":316,"Percentage":79.0,"Grade":"A","Attendance(%)":95,"Date":"2025-05-10","Year":2025},
+    {"StudentID":"S2025007","Name":"Latha","Class":"B.Com","Maths":72,"Science":68,"English":70,"History":66,"TotalMarks":276,"Percentage":69.0,"Grade":"B","Attendance(%)":85,"Date":"2025-05-10","Year":2025},
+    {"StudentID":"S2025008","Name":"Ramesh","Class":"BBA","Maths":59,"Science":55,"English":60,"History":58,"TotalMarks":232,"Percentage":58.0,"Grade":"B","Attendance(%)":80,"Date":"2025-05-10","Year":2025}
+  ];
+  loadDataset(demo);
+});
+
+/* ====== LOAD DATASET ====== */
+function loadDataset(rows){
+  if(!rows || !rows.length) { alert('No rows in dataset'); return; }
+  const sample = rows[0];
+  const dateKey = findKey(sample, ['Date','date']);
+  const studentKey = findKey(sample, ['StudentID','Student Id','ID','Name']);
+  const nameKey = findKey(sample, ['Name','StudentName']);
+  const classKey = findKey(sample, ['Class','class']);
+  const mathsKey = findKey(sample, ['Maths','Math','Mathematics']);
+  const scienceKey = findKey(sample, ['Science','Sci']);
+  const englishKey = findKey(sample, ['English','Eng']);
+  const historyKey = findKey(sample, ['History']);
+  const totalKey = findKey(sample, ['TotalMarks','Total','Total Marks']);
+  const percKey = findKey(sample, ['Percentage','Percent','%']);
+  const gradeKey = findKey(sample, ['Grade']);
+  const attKey = findKey(sample, ['Attendance(%)','Attendance','Attendance %']);
+
+  rawRows = rows.map(r => ({
+    Date: parseDateFlexible(r[dateKey]) || parseDateFlexible(r[findKey(r,['date','Date'])]),
+    StudentID: r[studentKey] || '',
+    Name: r[nameKey] || '',
+    Class: r[classKey] || '',
+    Maths: Number(r[mathsKey])||0,
+    Science: Number(r[scienceKey])||0,
+    English: Number(r[englishKey])||0,
+    History: Number(r[historyKey])||0,
+    TotalMarks: Number(r[totalKey])||0,
+    Percentage: Number(r[percKey])||0,
+    Grade: r[gradeKey] || '',
+    Attendance: Number(r[attKey])||0,
+    Year: r['Year'] || (new Date()).getFullYear()
+  })).filter(r => r.Name || r.StudentID);
+
+  const classes = [...new Set(rawRows.map(r=>r.Class).filter(Boolean))].sort();
+  const students = [...new Set(rawRows.map(r=>r.Name || r.StudentID))].sort();
+
+  classSelect.innerHTML = '<option value="__all">All Classes</option>' + classes.map(c=>`<option>${c}</option>`).join('');
+  studentSelect.innerHTML = '<option value="__all">All Students</option>' + students.map(s=>`<option>${s}</option>`).join('');
+  summaryText.textContent = `Records: ${rawRows.length} — Classes: ${classes.length} — Students: ${students.length}`;
+
+  drawAllCharts();
+}
+
+/* ====== FILTER & CHARTS ====== */
+function filterRows(){
+  const cls = classSelect.value || '__all';
+  const stu = studentSelect.value || '__all';
+  const sDate = document.getElementById('startDate').value;
+  const eDate = document.getElementById('endDate').value;
+  return rawRows.filter(r=>{
+    if(cls !== '__all' && r.Class !== cls) return false;
+    if(stu !== '__all' && (r.Name !== stu && r.StudentID !== stu)) return false;
+    if(sDate){ const sd = new Date(sDate); if(r.Date && r.Date < sd) return false; }
+    if(eDate){ const ed = new Date(eDate); if(r.Date && r.Date > ed) return false; }
+    return true;
+  });
+}
+
+function drawAllCharts(){
+  const filtered = filterRows();
+  clearCharts();
+
+  if(filtered.length === 0){
+    summaryText.textContent = 'No records after applying filters';
+    return;
+  }
+
+  // Avg marks per student (bar)
+  const avgByStudent = {};
+  filtered.forEach(r=>{
+    const key = r.Name || r.StudentID;
+    avgByStudent[key] = avgByStudent[key] || {sum:0, cnt:0};
+    const avgMark = (r.Maths + r.Science + r.English + r.History)/4;
+    avgByStudent[key].sum += avgMark;
+    avgByStudent[key].cnt += 1;
+  });
+  const studentLabels = Object.keys(avgByStudent);
+  const studentAverages = studentLabels.map(k => +(avgByStudent[k].sum / avgByStudent[k].cnt).toFixed(2));
+  charts.push(new Chart(document.getElementById('avgMarksBar'), {
+    type:'bar',
+    data:{ labels: studentLabels, datasets:[{ label: 'Avg Marks (per student)', data: studentAverages }] },
+    options:{ responsive:true, plugins:{ legend:{ display:false } } }
+  }));
+
+  // Attendance trend (line) — average attendance per class or student
+  const attendanceLabels = [];
+  const attendanceVals = [];
+  filtered.forEach(r => { attendanceLabels.push(r.Name || r.StudentID); attendanceVals.push(r.Attendance || 0); });
+  charts.push(new Chart(document.getElementById('attendanceLine'), {
+    type:'line',
+    data:{ labels: attendanceLabels, datasets:[{ label:'Attendance %', data: attendanceVals, fill:false, tension:0.2 }] },
+    options:{ responsive:true, plugins:{ legend:{ display:false } } }
+  }));
+
+  // Subject averages (radar)
+  const subjects = ['Maths','Science','English','History'];
+  const subjAvg = subjects.map(sub => {
+    const vals = filtered.map(r => Number(r[sub])||0);
+    const avg = vals.reduce((a,b)=>a+b,0)/Math.max(vals.length,1);
+    return +avg.toFixed(2);
+  });
+  charts.push(new Chart(document.getElementById('subjectRadar'), {
+    type:'radar',
+    data:{ labels: subjects, datasets:[{ label:'Average by Subject', data: subjAvg, fill:true }] },
+    options:{ responsive:true }
+  }));
+
+  // Grade distribution (pie)
+  const gradeCount = {};
+  filtered.forEach(r => gradeCount[r.Grade = r.Grade || 'Unknown'] = (gradeCount[r.Grade] || 0) + 1);
+  const gradeLabels = Object.keys(gradeCount);
+  const gradeVals = Object.values(gradeCount);
+  charts.push(new Chart(document.getElementById('gradePie'), {
+    type:'pie',
+    data:{ labels: gradeLabels, datasets:[{ label:'Grade distribution', data: gradeVals }] },
+    options:{ responsive:true }
+  }));
+}
+
+/* ====== BUTTONS ====== */
+document.getElementById('applyBtn').addEventListener('click', drawAllCharts);
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  classSelect.value='__all';
+  studentSelect.value='__all';
+  document.getElementById('startDate').value = '';
+  document.getElementById('endDate').value = '';
+  drawAllCharts();
+});
+
+/* Auto-load demo on page open (optional) */
+window.addEventListener('load', ()=>{ /* keep commented if you don't want auto-load */
+  //document.getElementById('demoBtn').click();
+});
+</script>
+</body>
+</html>
